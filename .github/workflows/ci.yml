@@ -77,6 +77,9 @@ jobs:
             exit 1
           fi
 
+      - name: Phone viewer and controller
+        run: ~/godot/godot --headless --fixed-fps 60 --path . --script src/dev/vr_check.gd -- --vr-preview --seed=20260903
+
       - name: Checks
         run: ~/godot/godot --headless --fixed-fps 60 --path . --script src/dev/ci_check.gd
 

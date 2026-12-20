@@ -1,3 +1,11 @@
+# Valley VR
+
+This fork uses a new headset icon, a new name and the Android package
+`com.bulwinkel.valleyvr`. The new artwork and code use the project licence.
+The notice below refers to the original Aava project and its original artwork.
+
+---
+
 # What is licensed, and what is not
 
 **The code is AGPL-3.0.** Everything under `src/`, the project files, and the

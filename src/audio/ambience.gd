@@ -1183,5 +1183,6 @@ func _wrap(data: PackedByteArray) -> AudioStreamWAV:
 	stream.data = data
 	stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
 	stream.loop_begin = 0
-	stream.loop_end = data.size() / 2
+	# The Godot 4.7 WAV mixer can read the sample at loop_end.
+	stream.loop_end = data.size() / 2 - 1
 	return stream

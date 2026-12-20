@@ -119,6 +119,7 @@ signal shop_toggled()
 signal shop_sold_back(item: StringName)
 ## The camera is being moved between over the shoulder and behind the eyes.
 signal view_toggled()
+signal vr_requested()
 signal shop_buy(item: StringName)
 signal snack_pressed()
 signal lantern_pressed()
@@ -1081,6 +1082,16 @@ func _build_menu() -> MenuGround:
 		elif _name_field.text.strip_edges() != _player_name:
 			name_chosen.emit(_name_field.text))
 	who_column.add_child(_name_field)
+	if OS.has_feature("android") or OS.get_cmdline_user_args().has("--vr-preview"):
+		var vr := _button(Text.of("ui_vr"), Color(0.55, 1.0, 0.85))
+		vr.name = "VRMode"
+		vr.custom_minimum_size = Vector2(138, BUTTON)
+		vr.add_theme_font_size_override("font_size", 22)
+		vr.pressed.connect(func() -> void:
+			_toggle_menu()
+			vr_requested.emit())
+		vr.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		who_row.add_child(vr)
 	column.add_child(who_row)
 
 	# What the panel of choices starts from, and holds the child's choice for
@@ -2158,6 +2169,17 @@ func close_top_panel() -> bool:
 		return true
 	return false
 
+## The controller moves the player and points at the existing action buttons.
+## Keep network, microphone, profile and reset controls outside headset mode.
+func headset_controls(active: bool) -> void:
+	_menu_button.visible = not active
+	_voice_button.visible = not active
+	_together_button.visible = not active
+	_pad.visible = not active
+	_stick.visible = not active
+	let_go_of_touches()
+
+
 func _toggle_menu() -> void:
 	_menu.visible = not _menu.visible
 	# One of the two at a time: the together panel does not stay open under the
@@ -2451,13 +2473,17 @@ func _origin() -> Vector2:
 			return there.clamp(Vector2.ZERO, view)
 	return view * Vector2(0.5, 0.55)
 
+## Keep walking and pointing available at shops and cafes. Their panels
+## can stay open for as long as the player stands by the counter.
+func gamepad_blocked() -> bool:
+	return (_menu.visible or _danger.visible or together.visible or _offer != null
+		or (_mic_notice != null and _mic_notice.visible))
+
 ## Whether anything is open that a flying coin would cross. Nothing flies over
 ## a panel: the picture would land on the thing a child is reading.
 func a_panel_is_open() -> bool:
 	return (
-		_shop.visible or _menu.visible or _danger.visible or together.visible
-		or (_cafe_menu != null and _cafe_menu.visible) or _offer != null
-		or (_mic_notice != null and _mic_notice.visible)
+		gamepad_blocked() or _shop.visible or (_cafe_menu != null and _cafe_menu.visible)
 		or (_minimap != null and _minimap.is_big())
 	)
 

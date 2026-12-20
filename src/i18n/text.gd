@@ -51,6 +51,20 @@ static var _language: StringName = EN
 ## child to read aloud, not for a manual: short lines, ordinary words, and the
 ## same register as the English.
 const STRINGS := {
+	"ui_vr": {EN: "VR Mode", FR: "Mode VR", RU: "Режим VR"},
+	"vr_alone": {EN: "Leave multiplayer to use VR.", FR: "Quitte le multijoueur pour passer en VR.", RU: "Для VR выйди из сетевой игры."},
+	"vr_align": {EN: "Face forward. Line up the rings.", FR: "Regarde devant toi. Aligne les cercles.", RU: "Смотри прямо. Совмести кольца."},
+	"vr_spacing": {EN: "Lens spacing", FR: "Écartement", RU: "Расстояние"},
+	"vr_size": {EN: "Picture size", FR: "Taille", RU: "Размер"},
+	"vr_adjust": {EN: "L1 / R1   Lens curve %d     Square   Reset", FR: "L1 / R1   Courbure %d     Carré   Réinitialiser", RU: "L1 / R1   Коррекция %d     Квадрат   Сброс"},
+	"vr_exit": {EN: "Circle or tap the screen to exit VR", FR: "Rond ou touche l’écran pour quitter la VR", RU: "Круг или касание экрана для выхода из VR"},
+	"vr_pad": {EN: "Connect your controller", FR: "Connecte ta manette", RU: "Подключи геймпад"},
+	"vr_sensor": {EN: "Waiting for head tracking", FR: "En attente du suivi de la tête", RU: "Ожидание датчика поворота"},
+	"vr_start": {EN: "Press Cross to play", FR: "Appuie sur Croix pour jouer", RU: "Нажми крестик для игры"},
+	"vr_resume": {EN: "VR paused", FR: "VR en pause", RU: "VR на паузе"},
+	"vr_break": {EN: "Take a break", FR: "Fais une pause", RU: "Пора отдохнуть"},
+	"vr_help": {EN: "Cross   Jump     Triangle   Controls     R3   Centre", FR: "Croix   Saut     Triangle   Commandes     R3   Centrer", RU: "Крестик   Прыжок     Треугольник   Меню     R3   Центр"},
+	"vr_pointer": {EN: "Right stick   Point     Cross   Select     Circle   Back", FR: "Stick droit   Viser     Croix   Choisir     Rond   Retour", RU: "Правый стик   Курсор     Крестик   Выбор     Круг   Назад"},
 	# Items, as they appear in the bag.
 	"item_stick": {EN: "stick", FR: "bâton", RU: "палка"},
 	"item_stone": {EN: "stone", FR: "pierre", RU: "камень"},
@@ -202,9 +216,9 @@ const STRINGS := {
 	# is spelt out because after two refusals Android stops asking, and the
 	# only way back is the phone's own settings.
 	"say_mic_refused": {
-		EN: "I can't hear you: the microphone is off. To allow it, open the phone's Settings, then Apps, Aava, Permissions, Microphone.",
-		FR: "Je ne t'entends pas : le micro est coupé. Pour l'autoriser, ouvre les Réglages du téléphone, puis Applications, Aava, Autorisations, Micro.",
-		RU: "Тебя не слышно: микрофон выключен. Чтобы разрешить, открой Настройки телефона, потом Приложения, Aava, Разрешения, Микрофон.",
+		EN: "I can't hear you: the microphone is off. To allow it, open the phone's Settings, then Apps, Valley VR, Permissions, Microphone.",
+		FR: "Je ne t'entends pas : le micro est coupé. Pour l'autoriser, ouvre les Réglages du téléphone, puis Applications, Valley VR, Autorisations, Micro.",
+		RU: "Тебя не слышно: микрофон выключен. Чтобы разрешить, открой Настройки телефона, потом Приложения, Valley VR, Разрешения, Микрофон.",
 	},
 	# Who a child is drawn as. Every choice is a picture; these words are for the
 	# grown-up reading over a shoulder and for the one title of the panel that a

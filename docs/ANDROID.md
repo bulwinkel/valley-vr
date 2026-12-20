@@ -1,10 +1,8 @@
 # Android
 
-The target is a OnePlus 12 phone (Android 14/15, arm64) and tablets like it. Everything else in this project was measured on
-a laptop, which tells you almost nothing about one — so this file records what
-the build actually needs and what the measurements actually say.
-
-Last updated: 2026-11-04.
+Valley VR targets the Galaxy S21 FE. See the [viewer guide](PHONE_VR.md)
+for setup and controller instructions. Performance measurements below come
+from the original single-screen game.
 
 ## Building an APK
 
@@ -15,16 +13,15 @@ missing is usually unhelpful.
 export JAVA_HOME=/opt/homebrew/opt/openjdk@17
 export PATH="$JAVA_HOME/bin:$PATH"
 mkdir -p build   # Godot does not create the target folder
-godot --headless --path . --export-debug "Android" build/aava.apk
+godot --headless --path . --export-debug "Android" build/valley-vr.apk
 ```
 
-The result is about 31 MB: `libgodot_android.so` (76 MB raw, arm64-v8a only) is
-most of it, then the Java classes and the compiled scripts. It is a debug
-build (`debuggable=true`, debug-signed); a Play release needs `--export-release`
-with a release keystore, which this project does not have yet.
+This command creates a debug APK for arm64-v8a. For a release APK, set
+the Android release key, alias and password outside the repository. Use
+`--export-release` with the same preset.
 
-Inspect it with `~/Library/Android/sdk/build-tools/36.1.0/aapt2 dump badging build/aava.apk`:
-package `dev.kabartay.aava`, versionCode and versionName from the preset,
+Inspect it with `~/Library/Android/sdk/build-tools/36.1.0/aapt2 dump badging build/valley-vr.apk`:
+package `com.bulwinkel.valleyvr`, versionCode and versionName from the preset,
 permissions RECORD_AUDIO (press-to-talk voice, asked only on the first press),
 INTERNET, ACCESS_NETWORK_STATE and ACCESS_WIFI_STATE (two phones in one valley),
 landscape, `allowBackup=true` on purpose so a child's valley survives a new phone.
@@ -38,8 +35,8 @@ pins these values.
   afterwards; the next start loads that save.
 - Resuming, even days later, holds the clock still for two frames, grows the
   plants for the time away and turns the day over.
-- Back closes the top panel; with none open it saves and quits
-  (`quit_on_go_back=false` in `project.godot`).
+- In VR, Back restores the single-screen view. Otherwise it closes the top
+  panel. If no panel is open, Back saves the game and quits.
 - Refusing the microphone shows a short notice and nothing else; the game works
   without voice. The game needs no network to start.
 
@@ -64,7 +61,7 @@ machine, so a fresh checkout on another computer has to set them again.
 Developer options on, USB debugging on, then:
 
 ```sh
-~/Library/Android/sdk/platform-tools/adb install -r build/aava.apk
+~/Library/Android/sdk/platform-tools/adb install -r build/valley-vr.apk
 ```
 
 `cannot connect to daemon at tcp:5037` at the end of an export is `adb` not
@@ -112,15 +109,12 @@ on this machine and none is needed):
 | Layer | Purpose |
 |---|---|
 | `main_192.png` | The legacy square icon, for Android below 8. |
-| `foreground_432.png` | Mountains, hills and sun, over transparency. |
+| `foreground_432.png` | Headset with a mountain view on a transparent layer. |
 | `background_432.png` | The sky gradient, full bleed and square — the launcher applies its own mask, so rounding here would show as a double edge. |
 | `monochrome_432.png` | A flat silhouette for Android 13+ themed icons. |
 
-**Only the central 288 px of a 432 px adaptive icon is guaranteed visible.** The
-sun sat at 157 units from the centre against a safe radius of 144, so a circular
-mask cut it in half; it is moved inward in the foreground layer. The landscape
-itself bleeds to the edges on purpose — a mountain range clipped at the corners
-reads as a view rather than as a mistake.
+Keep the whole headset inside the central circle with a diameter of 288 px.
+The icon check compares the Android PNGs with their SVG sources.
 
 `aapt2 dump badging` reports one warning about a missing `themed_icon.xml`.
 That is a dangling reference inside Godot's prebuilt export template, present

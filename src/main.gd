@@ -23,6 +23,8 @@ const REMOVE_REACH := 4.0
 var world: World
 var player: Player
 var camera_rig: CameraRig
+const PhoneVR := preload("res://src/vr/phone_vr.gd")
+var phone_vr: PhoneVR
 var hud: Hud
 var inventory: Inventory
 var structures: Structures
@@ -602,7 +604,7 @@ func _on_world_ready(spawn: Vector3, save: Dictionary) -> void:
 		get_tree().create_timer(2.4).timeout.connect(func() -> void:
 			if is_instance_valid(hud):
 				hud.announce(note, 4.5))
-	print("Aava seed %d, spawn %v, player '%s' in world '%s', save at %s" % [
+	print("Valley VR seed %d, spawn %v, player '%s' in world '%s', save at %s" % [
 		world.world_seed, start,
 		profiles.current_player if not profiles.current_player.is_empty() else "(nobody yet)",
 		profiles.current_world,
@@ -1766,6 +1768,14 @@ func _connect_the_rest_of_the_hud() -> void:
 		_cafe_paid = paid
 		_write_save())
 	hud.view_toggled.connect(_on_view_toggled)
+	if OS.has_feature("android") or OS.get_cmdline_user_args().has("--vr-preview"):
+		if phone_vr == null:
+			phone_vr = PhoneVR.new()
+			phone_vr.rig = camera_rig
+			phone_vr.session = session
+			phone_vr.cancel_charge.connect(_drop_the_kick_hold)
+			add_child(phone_vr)
+		phone_vr.attach(hud)
 	hud.confirmed.connect(_on_answered.bind(true))
 	hud.refused.connect(_on_answered.bind(false))
 	hud.hold_hint_given.connect(func() -> void:
@@ -4573,6 +4583,9 @@ func _notification(what: int) -> void:
 	# is turned off in project.godot: it quit with the settings, the shop or the
 	# parents' room open, and a child pressing back to close one lost the game.
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		if phone_vr != null and phone_vr.display != null:
+			phone_vr.stop()
+			return
 		if hud != null and hud.close_top_panel():
 			return
 		_write_save()

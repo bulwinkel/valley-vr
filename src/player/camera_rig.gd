@@ -209,7 +209,7 @@ var _since_turned := RIDE_LOOK_GRACE
 
 ## Told, while riding, which way the ride is pointed.
 func look_along(heading: float, delta: float) -> void:
-	if not _riding:
+	if not _riding or headset:
 		return
 	_since_turned += delta
 	if _since_turned < RIDE_LOOK_GRACE:
@@ -302,6 +302,7 @@ func _ray_shortened_length(wanted: float) -> float:
 const EYE_HEIGHT := Player.HEIGHT * 0.92
 
 var first_person := false
+var headset := false
 
 ## How much higher the camera sits than when on foot.
 func set_eye_lift(metres: float) -> void:
@@ -381,6 +382,17 @@ func aim_height() -> float:
 	# around but means "level" sits well up the range. Only the upper part maps
 	# to loft, so a normal walking view gives a normal low shot.
 	return clampf(inverse_lerp(deg_to_rad(-24.0), PITCH_MAX, pitch), 0.0, 1.0)
+
+## Turn the arm and the camera together. Easing from the old position would
+## swing the viewer sideways after what should be a single snap turn.
+func snap_turn(angle: float) -> void:
+	yaw = wrapf(yaw + angle, -PI, PI)
+	rotation.y = yaw
+	_player.camera_yaw = yaw
+	if not first_person:
+		camera.global_position = _aim + (camera.global_position - _aim).rotated(Vector3.UP, angle)
+		_point_camera_at_aim()
+
 
 ## Screen drag from the touch layer, in pixels.
 func orbit(drag: Vector2) -> void:

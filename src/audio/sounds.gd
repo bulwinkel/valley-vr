@@ -258,18 +258,7 @@ static func music_box() -> AudioStreamWAV:
 			var envelope := minf(t * 200.0, 1.0) * exp(-t * 3.5)
 			var value := sin(TAU * hertz * t) + 0.25 * sin(TAU * hertz * 2.0 * t)
 			values[(start + i) % samples] += value * envelope * 0.3
-	var data := PackedByteArray()
-	data.resize(samples * 2)
-	for i in samples:
-		data.encode_s16(i * 2, int(clampf(values[i], -1.0, 1.0) * 32767.0))
-	var stream := AudioStreamWAV.new()
-	stream.format = AudioStreamWAV.FORMAT_16_BITS
-	stream.mix_rate = rate
-	stream.data = data
-	stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
-	stream.loop_begin = 0
-	stream.loop_end = samples
-	return stream
+	return _loop_of(values, rate)
 
 ## The motor of a fairground ride: a soft whirr that loops without a seam, for
 ## the wheel, the tower and the ship (each pitched differently by its player).
@@ -320,7 +309,8 @@ static func _loop_of(values: PackedFloat32Array, rate: int) -> AudioStreamWAV:
 	stream.data = data
 	stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
 	stream.loop_begin = 0
-	stream.loop_end = values.size()
+	# The Godot 4.7 WAV mixer can read the sample at loop_end.
+	stream.loop_end = values.size() - 1
 	return stream
 
 ## A short cheer: a crowd is noise, brighter than water, that swells up to a

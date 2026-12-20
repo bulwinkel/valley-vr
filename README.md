@@ -1,28 +1,27 @@
 <p align="center">
-  <img src="icon.svg" width="144" alt="The Aava icon: a green valley with a river, a horse, a forest and snowy mountains under the sun">
+  <img src="icon.svg" width="128" alt="Valley VR headset with a mountain scene">
 </p>
 
-# Aava
+# Valley VR
 
-[![CI](https://github.com/kabartay/aava/actions/workflows/ci.yml/badge.svg)](https://github.com/kabartay/aava/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/kabartay/aava?color=blue)](https://github.com/kabartay/aava/releases)
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.22965441.svg)](https://doi.org/10.5281/zenodo.22965441)
-[![License](https://img.shields.io/badge/code-AGPL--3.0-green.svg)](LICENSE)
-[![Art](https://img.shields.io/badge/name%20%26%20art-reserved-lightgrey.svg)](NOTICE.md)
-[![Godot](https://img.shields.io/badge/Godot-4.7-478cbf.svg)](https://godotengine.org)
-[![Platform](https://img.shields.io/badge/platform-Android-3ddc84.svg)](docs/ANDROID.md)
-[![Privacy](https://img.shields.io/badge/data%20collected-none-blueviolet.svg)](docs/PRIVACY.md)
+Play the valley on an Android phone with a DualShock 4. Press **Options** to
+enter the viewer. Face forward and press **Cross** to start. Use **R3** to
+centre the view. Hold **Options** for 1.5 seconds to return to one screen.
 
-An open world that comes alive as you build in it.
+[Setup, controller map and headset fit](docs/PHONE_VR.md) · [Android build](docs/ANDROID.md) · [Source licence](LICENSE)
+
+This is an independent fork of [Aava](https://github.com/kabartay/aava) by
+Mukharbek Organokov. Changes made on 20 December 2026 include a stereo camera,
+Android head tracking, gamepad controls, an audio loop fix and a separate
+application identity. The Android package is `com.bulwinkel.valleyvr`.
+The fork uses its own saves. The viewer supports single-player games.
 
 <p align="center">
   <img src="docs/images/valley.jpg" width="49%" alt="The valley from above: the river, the bridge, the football pitch, the pool and the fairground under snowy mountains">
   <img src="docs/images/riverbank.jpg" width="49%" alt="From the bridge: a beaver on the bank, and the roller coaster, big wheel and drop tower across the river">
 </p>
 
-**Aava** /ˈɑːʋɑ/ — Finnish for *vast, open expanse*, said most often of the open sea (*aava meri*) or a wide, unobstructed landscape. Where the word itself comes from is not settled: it may be a variant of *aapa*, the term for the open, treeless mires of Finland's north, shifted by association with *avata*, "to open"; or a separate borrowing from Sámi. Either root points the same way — a country you can see all the way across, and build anything in, which is the freedom the game is actually built around. Finland is also, out of all proportion to its size, a games country — Supercell, Rovio, Remedy — and a small project made by one person on evenings and weekends is not a strange place to borrow a word from it.
-
-Aava is a 3D exploration-and-building game for children, written in GDScript
+The original game is a 3D exploration-and-building game for children, written in GDScript
 on Godot 4. The valley is a pure function of one integer seed: the ground, the
 river, the forest and the mountains are computed rather than stored, so
 nothing about the world has to be saved, sent between two machines playing
@@ -172,21 +171,14 @@ prebuilt template rather than a Gradle build, which means no Gradle and no
 Android project directory — just the SDK and a JDK 17.
 
 ```sh
-godot --headless --path . --export-debug "Android" build/aava.apk
-adb install -r build/aava.apk
+mkdir -p build
+godot --headless --path . --export-debug "Android" build/valley-vr.apk
+adb install -r build/valley-vr.apk
 ```
 
-The one-off setup (the SDK and JDK paths, the debug keystore, and the two
-things that cost time if you do not know them) is in
-[docs/ANDROID.md](docs/ANDROID.md), together with what the performance numbers
-actually say. The result is a debug-signed build; there is no release keystore.
-
-This is the actual target, not an afterthought: the game has been installed and
-played on real devices repeatedly, which is how bugs invisible in a desktop
-screenshot — the game locked to portrait, a player launched into the sky while
-swimming, a horse vanishing the instant it was mounted — were actually found.
-
-iPad needs a paid Apple developer account and is not set up yet.
+See [Android setup](docs/ANDROID.md) for the SDK, JDK and export settings.
+Keep signing keys outside the repository. The performance measurements in the
+original documentation describe the single-screen game.
 
 ## Two traps worth knowing
 
@@ -329,7 +321,8 @@ src/
     net_pair.gd        two processes as a pair
     net_day.gd, net_rogue.gd   a scripted day of two phones, and a
                        misbehaving peer that the limits must hold off
-    ci_check.gd        the numeric check suite CI runs on every push
+    ci_check.gd        the game checks
+    vr_check.gd        controller, headset and camera checks
     perf_log.gd        which step of the frame was slowest, named in the log
     animal_view.gd, character_view.gd, look_panel_view.gd   close-ups: one animal,
                        the five characters, the settings and first-run panels
@@ -349,45 +342,23 @@ today.
 
 See [docs/DESIGN.md](docs/DESIGN.md).
 
-## Citing
+## Citing this version
 
-A [CITATION.cff](CITATION.cff) sits in the repository root, so GitHub's "Cite
-this repository" button renders BibTeX and APA directly. The same entry, to
-copy:
+Credit the original game to Mukharbek Organokov. The [upstream archive](https://doi.org/10.5281/zenodo.22965441)
+covers Aava. Use the [fork citation](CITATION.cff) for the Android changes.
 
 ```bibtex
-@software{Organokov_Aava_2026,
-  author    = {Organokov, Mukharbek},
-  title     = {{Aava: an open world that comes alive as you build in it}},
+@software{Valley_VR_2026,
+  author    = {{Valley VR contributors}},
+  title     = {{Valley VR}},
   year      = {2026},
-  version   = {0.8.0},
-  doi       = {10.5281/zenodo.22965441},
-  url       = {https://github.com/kabartay/aava},
-  publisher = {Zenodo},
+  version   = {0.1.0},
+  url       = {https://github.com/bulwinkel/valley-vr}
 }
 ```
 
-There is no paper. This is a game made for two brothers, and what there is to
-cite is the thing itself — the software, and whichever build of it you played.
-
-Every release is archived on Zenodo with a DOI of its own. The concept DOI
-[**10.5281/zenodo.22965441**](https://doi.org/10.5281/zenodo.22965441) always
-resolves to the newest release; a version DOI —
-[v0.4.1, for instance](https://zenodo.org/records/22965507) — stays on the
-build it was minted for. Cite a version when it matters which one somebody
-actually played, because a valley three releases old is a different valley: it
-had no fairground, no bridge, and horses that faced the wrong way while
-grazing.
-
-Citing the software is not permission to use the name or the icon — those are
-reserved, and the Licence section below says what that means.
-
 ## Licence
 
-**Code: AGPL-3.0.** See [LICENSE](LICENSE). Read it, change it, build it, play
-it; a changed version you pass on has to stay open too.
-
-**The name and the look are reserved.** "Aava", the icon and the visual
-identity that goes with them are not covered by that licence — see
-[NOTICE.md](NOTICE.md). Fork it under your own name and your own icon and you
-are welcome.
+The source and the new headset icon use the [GNU AGPL version 3](LICENSE).
+The upstream author reserves the original name, application ID and artwork.
+See the [upstream notice](NOTICE.md).

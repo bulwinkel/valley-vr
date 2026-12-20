@@ -157,7 +157,7 @@ func _initialize() -> void:
 	_check_the_horses_are_spread_and_grazing()
 	_check_the_swing_is_pumped()
 	_check_the_motorcycle_is_heard()
-	_check_the_icon_is_the_valley()
+	_check_the_headset_icon()
 	_check_the_valley_is_populated()
 	_check_a_flock_is_worth_keeping()
 	await _check_an_animal_that_cannot_be_helped_says_why_in_a_picture()
@@ -3974,8 +3974,8 @@ func _check_the_motorcycle_is_heard() -> void:
 ## ships are rasterised from the SVGs by hand, so an edited drawing with a
 ## stale PNG beside it looks perfectly fine in the repository and ships the old
 ## picture.
-func _check_the_icon_is_the_valley() -> void:
-	print("the icon is the valley")
+func _check_the_headset_icon() -> void:
+	print("the launcher shows the headset")
 	for path: String in [
 		"res://icon.svg",
 		"res://android/icons/foreground.svg",
@@ -4046,18 +4046,15 @@ func _check_the_icon_is_the_valley() -> void:
 		"the themed icon covers %.0f%% of its square: a drawing, not a blank or a slab" % (share * 100.0)
 	)
 
-	# Nothing that reads as its own object may sit outside the safe circle an
-	# adaptive icon guarantees — two thirds of the half-width — or a round mask
-	# cuts it in half. The sun was moved once for exactly this.
-	var safe := 128.0 * 0.667 * 0.5
-	var scene := FileAccess.get_file_as_string("res://android/icons/foreground.svg")
-	for object: Array in [["the sun", 80.0, 40.0, 11.0], ["the horse", 52.0, 89.0, 13.0]]:
-		var out := Vector2(float(object[1]) - 64.0, float(object[2]) - 64.0).length() + float(object[3])
-		_expect(
-			out < safe,
-			"%s reaches %.0f units from the middle, inside the safe %.0f" % [object[0], out, safe]
-		)
-	_expect(scene.contains("cx=\"80\" cy=\"40\""), "and the sun is where this check thinks it is")
+	# The complete headset silhouette must survive an adaptive icon mask.
+	var foreground := _load_png_file("res://android/icons/foreground_432.png")
+	if foreground != null:
+		var outside := 0
+		for y in range(432):
+			for x in range(432):
+				if foreground.get_pixel(x, y).a > 0.5 and Vector2(x - 216, y - 216).length() > 144.0:
+					outside += 1
+		_expect(outside == 0, "the headset fits inside the launcher's safe circle")
 
 ## Somebody of every kind lives here.
 ##
@@ -9333,7 +9330,7 @@ func _check_it_will_run_on_a_tablet() -> void:
 	)
 
 	# The project has to be set up for mobile at all: the renderer, the texture
-	# format Android requires, and a fixed orientation.
+	# format Android requires, and both landscape orientations.
 	_expect(
 		ProjectSettings.get_setting("rendering/renderer/rendering_method.mobile") == "mobile",
 		"the mobile renderer is selected for mobile builds"
@@ -9342,13 +9339,9 @@ func _check_it_will_run_on_a_tablet() -> void:
 		bool(ProjectSettings.get_setting("rendering/textures/vram_compression/import_etc2_astc")),
 		"ETC2/ASTC compression is on, which Android exports require"
 	)
-	# Landscape is 0 and portrait is 1. The first version of this check asserted
-	# "not 0", which is exactly backwards: it passed the build with the game
-	# locked to portrait, and only a screenshot from the tablet found it. A
-	# check that admits the wrong value is worse than no check.
 	_expect(
-		int(ProjectSettings.get_setting("display/window/handheld/orientation")) == 0,
-		"the game is locked to landscape, which is what its interface is built for"
+		int(ProjectSettings.get_setting("display/window/handheld/orientation")) == DisplayServer.SCREEN_SENSOR_LANDSCAPE,
+		"the viewer can use either long edge without switching to portrait"
 	)
 
 	# Nothing may assume a keyboard: every action needs an on-screen control.
@@ -10633,6 +10626,7 @@ func _check_the_valley_loops_without_a_tick() -> void:
 		var stream := ambience._stream_of(voice)
 		var data := stream.data
 		var count := data.size() / 2
+		_expect(stream.loop_end == count - 1, "%s ends on a valid sample" % voice)
 		var seam := absf(float(data.decode_s16(0) - data.decode_s16((count - 1) * 2)))
 		var usual := 0.0
 		for i in range(1, mini(count, 8000)):
@@ -14003,7 +13997,7 @@ func _check_the_android_preset_is_what_a_phone_needs() -> void:
 			preset.contains("architectures/%s=false" % abi),
 			"and not for %s, which no target phone uses" % abi
 		)
-	_expect(preset.contains('package/unique_name="dev.kabartay.aava"'), "the package id is fixed")
+	_expect(preset.contains('package/unique_name="com.bulwinkel.valleyvr"'), "the fork has its own Android package")
 	_expect(preset.contains("package/signed=true"), "the package is signed")
 	_expect(preset.contains("gradle_build/use_gradle_build=false"), "the stock template is used, not a build tree")
 	_expect(preset.contains("screen/immersive_mode=true"), "the bars are hidden for a full-screen game")
@@ -14050,11 +14044,9 @@ func _check_the_android_preset_is_what_a_phone_needs() -> void:
 		if at >= 0:
 			var path := preset.substr(at).get_slice("\n", 0).get_slice("=", 1).trim_prefix('"').trim_suffix('"')
 			_expect(FileAccess.file_exists(path), "and its file exists: %s" % path)
-	# Landscape, locked by the project rather than left to the sensor.
-	_expect(
-		int(ProjectSettings.get_setting("display/window/handheld/orientation")) == 0,
-		"the game is landscape"
-	)
+	_expect(preset.contains('package/name="Valley VR"'), "Android shows the fork name")
+	_expect(ProjectSettings.get_setting("application/config/custom_user_dir_name") == "Valley VR",
+		"the fork keeps its own desktop saves")
 	# Denying the microphone must leave the game running: the answer only
 	# reports, it never quits or changes the scene.
 	var voice_source := _code_only(FileAccess.get_file_as_string("res://src/net/voice.gd"))
@@ -22081,8 +22073,8 @@ func _check_the_rides_and_the_building_are_heard_and_not_stacked() -> void:
 	var tune := Sounds.music_box()
 	var count := tune.data.size() / 2
 	_expect(
-		tune.loop_mode == AudioStreamWAV.LOOP_FORWARD and tune.loop_end == count,
-		"the carousel's tune loops over all of itself"
+		tune.loop_mode == AudioStreamWAV.LOOP_FORWARD and tune.loop_end == count - 1,
+		"the carousel loop ends on the last sample"
 	)
 	var seam := absi(tune.data.decode_s16(0) - tune.data.decode_s16((count - 1) * 2))
 	_expect(seam < 3000, "and joins without a click (a step of %d)" % seam)

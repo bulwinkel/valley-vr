@@ -1,4 +1,4 @@
-; Aava — project configuration.
+; Valley VR. Based on Aava by Mukharbek Organokov.
 ; Everything in this project is authored as text and built from code:
 ; there is no hand-placed scene content, because the world is generated.
 
@@ -6,7 +6,7 @@ config_version=5
 
 [application]
 
-config/name="Aava"
+config/name="Valley VR"
 config/description="An open world that comes alive as you build in it."
 run/main_scene="res://main.tscn"
 config/features=PackedStringArray("4.7", "Mobile")
@@ -16,7 +16,7 @@ config/quit_on_go_back=false
 ; Pin the save directory now. On desktop it is otherwise derived from
 ; config/name, so renaming the project later would orphan every save file.
 config/use_custom_user_dir=true
-config/custom_user_dir_name="Aava"
+config/custom_user_dir_name="Valley VR"
 
 [display]
 
@@ -26,10 +26,8 @@ window/size/viewport_height=720
 ; instead of squashing the view on unusual screens.
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
-; 0 is landscape and 1 is portrait — this was 1, and the game reached a tablet
-; in portrait with its interface laid out for a wide screen. The check that was
-; supposed to catch it asserted "not 0", which endorsed exactly the wrong value.
-window/handheld/orientation=0
+; Both long edges fit a phone viewer. The Android runtime also handles rotation lock.
+window/handheld/orientation=4
 
 [input_devices]
 
